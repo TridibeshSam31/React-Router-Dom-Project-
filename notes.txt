@@ -1,0 +1,171 @@
+react-router-dom ek routing library hai React ke liye.
+Matlab tum ek React app banate ho toh by default sab kuch ek hi page pe render hota hai (Single Page Application - SPA).
+Agar tum chahte ho ki alag-alag URL pe alag component dikhe (jaise /home, /about, /contact), toh uske liye react-router-dom use hota hai.
+
+
+Core Concepts:
+1.BrowserRouter / HashRouter
+Ye tumhara pura app wrap karta hai aur batata hai ki tum browser ke URL ko track kar rahe ho.
+Generally tum BrowserRouter use karoge.
+
+import { BrowserRouter } from "react-router-dom";
+
+<BrowserRouter>
+  <App />
+</BrowserRouter>
+
+
+2.Routes aur Route
+Routes ek container hai jo saare Route ko rakhta hai.
+Route ek path ko ek component ke saath map karta hai.
+
+import { Routes, Route } from "react-router-dom";
+
+<Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/about" element={<About />} />
+  <Route path="/contact" element={<Contact />} />
+</Routes>
+
+Agar URL /about hoga toh About component render hoga.
+
+
+3.Link aur NavLink
+Normal <a> tag use karoge toh page reload ho jayega (SPA ka fayda khatam).Single Page Application.
+sliye Link use karte ho navigation ke liye bina reload.
+import { Link, NavLink } from "react-router-dom";
+
+<nav>
+  <Link to="/">Home</Link>
+  <Link to="/about">About</Link>
+  <NavLink to="/contact" className={({isActive}) => isActive ? "active" : ""}>
+    Contact
+  </NavLink>
+</nav>
+
+
+4.useNavigate()
+JS se programmatically navigate karna ho toh use karte ho.
+import { useNavigate } from "react-router-dom";
+
+function Login() {
+  const navigate = useNavigate();
+
+  function handleLogin() {
+    // login logic...
+    navigate("/dashboard");
+  }
+
+  return <button onClick={handleLogin}>Login</button>;
+}
+
+
+
+5.Dynamic Routes (URL params)
+Tum path me :id jaise placeholder daal sakte ho.
+<Route path="/user/:id" element={<User />} />
+
+Aur component me use karte ho:
+import { useParams } from "react-router-dom";
+
+function User() {
+  const { id } = useParams();
+  return <h1>User ID: {id}</h1>;
+}
+
+
+6.Nested Routes
+
+Tum ek route ke andar aur bhi routes rakh sakte ho.
+
+<Route path="/dashboard" element={<Dashboard />}>
+  <Route path="profile" element={<Profile />} />
+  <Route path="settings" element={<Settings />} />
+</Route>
+
+Aur Dashboard ke andar Outlet use karna padega:
+import { Outlet } from "react-router-dom";
+
+function Dashboard() {
+  return (
+    <div>
+      <h2>Dashboard</h2>
+      <Outlet />
+    </div>
+  );
+}
+
+
+
+
+React Router v6.4+
+
+yaha pura game RouterProvider aur createBrowserRouter ke around ghoomta hai.
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <RouterProvider router={router} /> 
+  </StrictMode>,
+)
+
+
+createRoot(...).render(...)
+Ye React 18 ka naya rendering method hai. Ye root DOM node (id="root") me React app inject karta hai.
+
+<StrictMode>
+Ye React ka development-only tool hai jo tumhari code me potential problems highlight karta hai (jaise unsafe lifecycle methods, double rendering of components in dev, etc.).
+
+<RouterProvider router={router} />
+Ye React Router ka naya tareeka hai routing handle karne ka. Tum ek router object banate ho using createBrowserRouter aur usse RouterProvider ko pass karte ho. Ye pura app me routing context provide karta hai.
+
+
+Example with createBrowserRouter
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import App from "./App";
+import About from "./About";
+import Contact from "./Contact";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <App />,
+  },
+  {
+    path: "/about",
+    element: <About />,
+  },
+  {
+    path: "/contact",
+    element: <Contact />,
+  },
+]);
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <RouterProvider router={router} /> 
+  </StrictMode>,
+)
+
+
+Difference between old Routes/Route and new RouterProvider system:
+Old way (pre v6.4)
+<BrowserRouter>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/about" element={<About />} />
+  </Routes>
+</BrowserRouter>
+
+
+New way (v6.4+)
+
+Tum ek router config object banate ho (createBrowserRouter([...])).
+
+Fir RouterProvider se usko wrap kar dete ho.
+Ye zyada powerful hai because:
+
+Data loading and actions (fetching data before render) built-in hai.
+
+Error handling routes built-in hai.
+
+Nested routes clean tareeke se manage hote hain.
